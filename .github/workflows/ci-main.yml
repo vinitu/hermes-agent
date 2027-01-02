@@ -1,4 +1,4 @@
-name: CI · Main Push · Build & Release
+name: CI · Main Push · Release
 
 on:
   push:
@@ -8,7 +8,6 @@ on:
 
 permissions:
   contents: write
-  packages: write
 
 concurrency:
   group: ci-main-hermes
@@ -139,53 +138,11 @@ jobs:
           git tag -a "$NEW_TAG" -m "$NEW_TAG"
           git push origin "refs/tags/${NEW_TAG}"
 
-  build-and-push:
-    name: Build & Push Image
-    needs:
-      - create_tag
-    if: ${{ needs.create_tag.result == 'success' }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
-
-      - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v4
-        with:
-          registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Docker metadata
-        id: meta
-        uses: docker/metadata-action@v6
-        with:
-          images: ghcr.io/${{ github.repository }}
-          tags: |
-            type=raw,value=${{ needs.create_tag.outputs['new-tag'] }}
-            type=raw,value=latest
-
-      - name: Build and push arm64 image
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          file: ./Dockerfile
-          push: true
-          platforms: linux/arm64
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-
   create_release:
     name: Publish release
     needs:
       - create_tag
-      - build-and-push
-    if: ${{ needs.build-and-push.result == 'success' && needs.create_tag.result == 'success' }}
+    if: ${{ needs.create_tag.result == 'success' }}
     uses: vinitu/github-workflows/.github/workflows/workflow-create-release.yml@v0.1.9
     with:
       tag-name: ${{ needs.create_tag.outputs['new-tag'] }}

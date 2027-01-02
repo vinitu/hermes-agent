@@ -29,7 +29,9 @@ image: ghcr.io/vinitu/hermes-agent:<release-tag>
 
 ## CI/CD
 
-Push to `main` → GitHub Actions reads the upstream Hermes Agent tag from `Dockerfile` → builds an `arm64` image → pushes that release tag and `latest` to GHCR.
+Push to `main` → GitHub Actions reads the upstream Hermes Agent tag from `Dockerfile` → creates the git tag and the release. It builds no image.
+
+The image is built only on the developer's Mac. After the release exists, run `git fetch --tags` and `make image` on the same commit: it builds the `arm64` image, checks that every baked-in tool is there, and pushes the release tag and `latest` to GHCR. **A git tag alone does not mean that the image exists.**
 
 If the upstream tag already exists in this repository, CI appends a build suffix:
 
@@ -53,5 +55,6 @@ the build: the tag would not say which upstream commit is inside. Get the digest
 ## Build locally
 
 ```bash
-make build-arm64    # for homelab (ARM64)
+make build-arm64    # a local test image (ARM64), no push
+make image          # the image of a released commit: build, check, push to GHCR
 ```

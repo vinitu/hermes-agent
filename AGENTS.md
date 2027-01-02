@@ -8,8 +8,9 @@ The repo is intentionally small:
 
 - `Dockerfile` defines the image contents.
 - `README.md` documents what is baked into the image and how releases work.
-- `.github/workflows/` handles PR checks, tagging, image publishing, and release creation.
-- `Makefile` provides local build and push shortcuts.
+- `.github/workflows/` handles PR checks, tagging, and release creation.
+- `scripts/image.sh` (`make image`) builds, checks and pushes the image of a released commit, on the developer's Mac only.
+- `Makefile` provides the local shortcuts.
 
 ## Working Rules
 
@@ -46,7 +47,8 @@ make build-arm64
 ## CI Notes
 
 - PR workflow only determines version bump and can auto-merge matching PRs.
-- Pushes to `main` lint the Dockerfile, compute a release tag from the upstream Hermes tag, build/push an `arm64` image, and publish a GitHub release.
+- Pushes to `main` lint the Dockerfile, compute a release tag from the upstream Hermes tag, and publish a GitHub release.
+- Images are built only on the developer's Mac. Never add an image build to a workflow.
 - Repository tags may be either the upstream Hermes tag itself or `<base-tag>-build.N` if that tag already exists in this repo.
 - A base of upstream `main` must be pinned as `main@sha256:<index digest>`; its tag is `main-<9-char upstream revision>`, read from the base image's `org.opencontainers.image.revision` label.
 

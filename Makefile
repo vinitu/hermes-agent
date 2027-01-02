@@ -1,21 +1,21 @@
-.PHONY: build build-arm64 push help
+.PHONY: image build build-arm64 help
 
-IMAGE ?= ghcr.io/vinitu/hermes-agent
-TAG  ?= latest
+IMAGE ?= hermes-agent
+TAG  ?= test
+
+image:
+	scripts/image.sh
 
 build-arm64:
 	docker buildx build --platform linux/arm64 -t $(IMAGE):$(TAG) --load .
 
 build: build-arm64
 
-push:
-	docker push $(IMAGE):$(TAG)
-
 help:
 	@echo "Targets:"
-	@echo "  build-arm64   Build image for arm64 (default for homelab)"
-	@echo "  push          Push image to registry"
+	@echo "  image         Build the image of the released commit, check it and push it to GHCR"
+	@echo "  build-arm64   Build a local test image for arm64, without a push"
 	@echo ""
-	@echo "Variables:"
-	@echo "  IMAGE  Registry image name (default: ghcr.io/vinitu/hermes-agent)"
-	@echo "  TAG    Image tag (default: latest)"
+	@echo "Variables of build-arm64:"
+	@echo "  IMAGE  Image name (default: hermes-agent)"
+	@echo "  TAG    Image tag (default: test)"
